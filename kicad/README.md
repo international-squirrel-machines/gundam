@@ -10,13 +10,17 @@ Study-scale **limb control + SAFE/INHIBIT** board for ISM-MS-1. Open with **KiCa
 - **No** live launch / fire sequences
 - **No** ITAR/EAR weapon or fire-control designs
 
-## Project-local libraries
+## Shared library pin
 
 | File | Role |
 |------|------|
-| `sym-lib-table` | `ISM.kicad_sym` |
-| `fp-lib-table` | `ISM.pretty/` |
-| `ISM.kicad_sym` / `ISM.pretty/` | Study MCU, IMU, RADIO, CONN |
+| `sym-lib-table` | `ISM` → `${KIPRJMOD}/../common/kicad/ISM.kicad_sym` |
+| `fp-lib-table` | `ISM` → `${KIPRJMOD}/../common/kicad/ISM.pretty` |
+
+Checkout [`ism-kicad-library`](https://github.com/international-squirrel-machines/ism-kicad-library)
+at the pinned SHA and symlink it as `common/` at the repo root (CI does this).
+Study schematic/PCB keep embedded symbols and pads; do not reintroduce a
+project-local `ISM.pretty/` or `ISM.kicad_sym`.
 
 ## Schematic / PCB (`ism-gundam-control`)
 

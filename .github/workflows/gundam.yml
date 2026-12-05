@@ -1,4 +1,4 @@
-name: Gundam parity
+name: Gundam
 
 on:
   push:
@@ -12,7 +12,6 @@ permissions:
   contents: read
 
 env:
-  SOURCE_REF: 1e7f6c93bb9fa88a6060b67d5cb8532861da5914
   LIBRARY_REF: 75ca79338607d014f96ca0aa0fdbeac130050ae1
   BUILD_TOOLS_REF: 3b97d05f6cf80709f677e56f173c223b32064c65
 
@@ -23,15 +22,6 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          persist-credentials: false
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          repository: squirelworks/international-squirrel-machines
-          ref: ${{ env.SOURCE_REF }}
-          path: .deps/source
-          sparse-checkout: |
-            /gundam/
-          sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -49,37 +39,19 @@ jobs:
         run: |
           ln -sfn "$GITHUB_WORKSPACE/.deps/library" "$GITHUB_WORKSPACE/common"
           ln -sfn "$GITHUB_WORKSPACE/.deps/build-tools" "$GITHUB_WORKSPACE/scripts"
-          test -d common/kicad
+          test -d common/kicad/ISM.pretty
+          test -f common/kicad/ISM.kicad_sym
           test -e scripts/prepare_kicad_symbols.py || test -d scripts/ism_hw
-          git -C .deps/source rev-parse HEAD
+          test ! -e kicad/ISM.pretty
+          test ! -e kicad/ISM.kicad_sym
+          grep -F '${KIPRJMOD}/../common/kicad/ISM.pretty' kicad/fp-lib-table
+          grep -F '${KIPRJMOD}/../common/kicad/ISM.kicad_sym' kicad/sym-lib-table
           git -C .deps/library rev-parse HEAD
           git -C .deps/build-tools rev-parse HEAD
-      - name: Compare ported tree to SW gundam/
+      - name: Verify board CPL and weapons boundary
         run: |
           set -euo pipefail
-          src=.deps/source/gundam
-          # Paths rewritten for the standalone root (drop monorepo gundam/ prefix).
-          rewritten='
-          fab/README.md
-          interfaces/control-board.yaml
-          interfaces/stores-placeholders.yaml
-          interfaces/structural.yaml
-          interfaces/suit.yaml
-          '
-          while IFS= read -r -d '' file; do
-            rel=${file#"$src/"}
-            case "$rel" in
-              README.md) continue ;;  # standalone README replaces SW device README
-            esac
-            test -e "$rel" || { echo "missing ported file: $rel"; exit 1; }
-            if printf '%s\n' "$rewritten" | grep -qx "$rel"; then
-              # Normalize SW monorepo path prefixes, then compare.
-              sed 's|gundam/||g' "$file" | cmp - "$rel"
-            else
-              cmp "$file" "$rel"
-            fi
-            echo "ok $rel"
-          done < <(find "$src" -type f -print0 | sort -z)
+          python3 fab/generate_cpl.py --check
           # Weapons boundary: stores stay mass + SAFE/INHIBIT stubs only.
           python3 - <<'PY'
           from pathlib import Path
@@ -101,7 +73,7 @@ jobs:
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: gundam-tree-parity
+          name: gundam-tree
           path: |
             docs
             interfaces
@@ -118,35 +90,26 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          repository: squirelworks/international-squirrel-machines
-          ref: ${{ env.SOURCE_REF }}
-          path: .deps/source
-          sparse-checkout: |
-            /gundam/shell/frame_study.scad
-            /gundam/mechanical/frame_study.stl
-          sparse-checkout-cone-mode: false
+          repository: international-squirrel-machines/ism-hardware-build-tools
+          ref: ${{ env.BUILD_TOOLS_REF }}
+          path: .deps/build-tools
           persist-credentials: false
       - name: Install OpenSCAD
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends openscad
           openscad --version
-      - name: Compare the exported frame
+      - name: Regenerate and verify tracked frame STL
         run: |
-          cmp .deps/source/gundam/shell/frame_study.scad shell/frame_study.scad
-          cmp .deps/source/gundam/mechanical/frame_study.stl mechanical/frame_study.stl
-          mkdir -p parity/{source,standalone}
-          openscad -o parity/source/frame_study.stl .deps/source/gundam/shell/frame_study.scad
-          openscad -o parity/standalone/frame_study.stl shell/frame_study.scad
-          test -s parity/source/frame_study.stl
-          test -s parity/standalone/frame_study.stl
-          grep -q 'vertex ' parity/source/frame_study.stl
-          grep -q 'vertex ' parity/standalone/frame_study.stl
-          awk '/facet normal/ { facet = $0; vertex = "" } /vertex / { vertex = vertex "|" $0 } /endfacet/ { print facet vertex }' parity/source/frame_study.stl | LC_ALL=C sort > parity/source/facets.txt
-          awk '/facet normal/ { facet = $0; vertex = "" } /vertex / { vertex = vertex "|" $0 } /endfacet/ { print facet vertex }' parity/standalone/frame_study.stl | LC_ALL=C sort > parity/standalone/facets.txt
-          cmp parity/{source,standalone}/facets.txt
+          set -euo pipefail
+          ln -sfn "$GITHUB_WORKSPACE/.deps/build-tools" "$GITHUB_WORKSPACE/scripts"
+          mkdir -p build
+          openscad -o build/frame_study.stl shell/frame_study.scad
+          test -s build/frame_study.stl
+          grep -q 'vertex ' build/frame_study.stl
+          python3 scripts/compare_openscad_stl.py mechanical/frame_study.stl build/frame_study.stl
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: gundam-frame-study-parity
-          path: parity
+          name: gundam-frame-study
+          path: build/frame_study.stl
           if-no-files-found: error
