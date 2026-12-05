@@ -3,16 +3,14 @@
 **Program ID:** ISM-MS-1 (study name TBD)  
 **Status:** design note → KiCad → structural → Gerbers/STL → BOM/assembly in-tree; polish / inquire still open.
 
-This repository is the full educational Gundam mecha study. It preserves the tree from
-[`squirelworks/international-squirrel-machines`](https://github.com/squirelworks/international-squirrel-machines/tree/1e7f6c93bb9fa88a6060b67d5cb8532861da5914/gundam)
-at source revision [`1e7f6c93`](https://github.com/squirelworks/international-squirrel-machines/commit/1e7f6c93bb9fa88a6060b67d5cb8532861da5914)
-(unchanged on current SW `main`). Layout matches other org device repos: `docs/`, `kicad/`,
-`fab/`, `interfaces/`, `shell/`, and `mechanical/` live at the repository root.
+Educational Gundam mecha study. Layout matches other org device repos: `docs/`,
+`kicad/`, `fab/`, `interfaces/`, `shell/`, and `mechanical/` live at the repository
+root.
 
 Shared checkouts: pin flattened [`ism-kicad-library`](https://github.com/international-squirrel-machines/ism-kicad-library)
-and [`ism-hardware-build-tools`](https://github.com/international-squirrel-machines/ism-hardware-build-tools),
-then symlink their checkout roots as `common/` and `scripts/`. The study board keeps
-project-local KiCad libraries under `kicad/` (same as SW).
+(`75ca793`) and [`ism-hardware-build-tools`](https://github.com/international-squirrel-machines/ism-hardware-build-tools)
+(`3b97d05`), then symlink their checkout roots as `common/` and `scripts/`.
+KiCad lib tables resolve `ISM` through `common/kicad/`.
 
 ## Weapons boundary (hard)
 
@@ -38,7 +36,7 @@ project-local KiCad libraries under `kicad/` (same as SW).
 | `interfaces/control-board.yaml` | KiCad channel map |
 | `interfaces/structural.yaml` | Structural member map |
 | `kicad/ism-gundam-control.*` | Study KiCad control board |
-| `fab/` | Study Gerbers + CPL + BOM stub |
+| `fab/` | Study Gerbers + board CPL + BOM stub |
 | `shell/frame_study.scad` | Frame + ghost structure |
 | `mechanical/frame_study.stl` | Exported study STL |
 
@@ -47,11 +45,12 @@ project-local KiCad libraries under `kicad/` (same as SW).
 ```bash
 openscad -o mechanical/frame_study.stl shell/frame_study.scad
 python3 docs/balance_examples.py
+python3 fab/generate_cpl.py
 ```
 
-CI verifies the tracked tree against the SW source revision, regenerates the frame
-study, runs the balance teaching check, and pins the shared library / build-tools
-checkouts as `common/` and `scripts/`.
+CI pins the shared library / build-tools checkouts as `common/` and `scripts/`,
+checks the board-specific CPL, enforces the weapons boundary, runs the balance
+teaching check, and regenerates the frame study against the tracked STL.
 
 ## Roadmap (#46) status
 
