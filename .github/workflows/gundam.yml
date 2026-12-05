@@ -12,8 +12,8 @@ permissions:
   contents: read
 
 env:
-  LIBRARY_REF: 75ca79338607d014f96ca0aa0fdbeac130050ae1
-  BUILD_TOOLS_REF: 3b97d05f6cf80709f677e56f173c223b32064c65
+  LIBRARY_REF: 03ef1296e7b5082cb1ba091fed146666599f1cbb
+  BUILD_TOOLS_REF: c3c0c61636a2f96c0ee50e68ff98bfe933381b8f
 
 jobs:
   tree:
@@ -37,8 +37,10 @@ jobs:
           persist-credentials: false
       - name: Symlink pinned shared checkouts
         run: |
-          ln -sfn "$GITHUB_WORKSPACE/.deps/library" "$GITHUB_WORKSPACE/common"
-          ln -sfn "$GITHUB_WORKSPACE/.deps/build-tools" "$GITHUB_WORKSPACE/scripts"
+          # Relative symlinks so a KiCad container bind-mount still resolves.
+          ln -sfn .deps/library common
+          ln -sfn library .deps/common
+          ln -sfn .deps/build-tools scripts
           test -d common/kicad/ISM.pretty
           test -f common/kicad/ISM.kicad_sym
           test -e scripts/prepare_kicad_symbols.py || test -d scripts/ism_hw
@@ -46,8 +48,8 @@ jobs:
           test ! -e kicad/ISM.kicad_sym
           grep -F '${KIPRJMOD}/../common/kicad/ISM.pretty' kicad/fp-lib-table
           grep -F '${KIPRJMOD}/../common/kicad/ISM.kicad_sym' kicad/sym-lib-table
-          git -C .deps/library rev-parse HEAD
-          git -C .deps/build-tools rev-parse HEAD
+          test "$(git -C .deps/library rev-parse HEAD)" = "$LIBRARY_REF"
+          test "$(git -C .deps/build-tools rev-parse HEAD)" = "$BUILD_TOOLS_REF"
       - name: Verify board CPL and weapons boundary
         run: |
           set -euo pipefail
@@ -102,7 +104,8 @@ jobs:
       - name: Regenerate and verify tracked frame STL
         run: |
           set -euo pipefail
-          ln -sfn "$GITHUB_WORKSPACE/.deps/build-tools" "$GITHUB_WORKSPACE/scripts"
+          ln -sfn .deps/build-tools scripts
+          test "$(git -C .deps/build-tools rev-parse HEAD)" = "$BUILD_TOOLS_REF"
           mkdir -p build
           openscad -o build/frame_study.stl shell/frame_study.scad
           test -s build/frame_study.stl
