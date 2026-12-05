@@ -7,6 +7,9 @@ Educational Gundam mecha study. Layout matches other org device repos: `docs/`,
 `kicad/`, `fab/`, `interfaces/`, `shell/`, and `mechanical/` live at the repository
 root.
 
+Device brief: [`docs/device-brief.md`](docs/device-brief.md) · handbook:
+[`devices/gundam.md`](https://github.com/international-squirrel-machines/ism-hardware-handbook/blob/main/devices/gundam.md).
+
 Shared checkouts: pin flattened [`ism-kicad-library`](https://github.com/international-squirrel-machines/ism-kicad-library)
 (`75ca793`) and [`ism-hardware-build-tools`](https://github.com/international-squirrel-machines/ism-hardware-build-tools)
 (`3b97d05`), then symlink their checkout roots as `common/` and `scripts/`.
@@ -24,6 +27,7 @@ KiCad lib tables resolve `ISM` through `common/kicad/`.
 
 | Path | Role |
 |------|------|
+| `docs/device-brief.md` | Handbook device brief (local copy) |
 | `docs/design-note.md` | Actuators, sensors, power, cockpit, stores stubs |
 | `docs/structural.md` | Torso/limb spars + joint / armor study |
 | `docs/fab-mechanical.md` | Gerber + STL notes |
@@ -54,7 +58,7 @@ teaching check, and regenerates the frame study against the tracked STL.
 
 ## Roadmap (#46) status
 
-- [x] Design note (actuators, sensors, power, cockpit, weapons interfaces)
+- [x] Design note (actuators, sensors, power, cockpit, stores / SAFE-INHIBIT stubs)
 - [x] KiCad control and power boards
 - [x] Mechanical / structural design (limbs, armor)
 - [x] Gerbers + mechanical files
