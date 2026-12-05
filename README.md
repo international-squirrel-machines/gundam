@@ -11,8 +11,9 @@ Device brief: [`docs/device-brief.md`](docs/device-brief.md) · handbook:
 [`devices/gundam.md`](https://github.com/international-squirrel-machines/ism-hardware-handbook/blob/main/devices/gundam.md).
 
 Shared checkouts: pin flattened [`ism-kicad-library`](https://github.com/international-squirrel-machines/ism-kicad-library)
-(`75ca793`) and [`ism-hardware-build-tools`](https://github.com/international-squirrel-machines/ism-hardware-build-tools)
-(`3b97d05`), then symlink their checkout roots as `common/` and `scripts/`.
+(`03ef129`), [`ism-hardware-build-tools`](https://github.com/international-squirrel-machines/ism-hardware-build-tools)
+(`c3c0c61`), and [`ism-cad-verifier`](https://github.com/international-squirrel-machines/ism-cad-verifier)
+(`69b12c0`) as `common/`, `scripts/`, and `tools/`.
 KiCad lib tables resolve `ISM` through `common/kicad/`.
 
 ## Weapons boundary (hard)
