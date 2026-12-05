@@ -4,8 +4,8 @@
 **Status:** design note → KiCad → structural → Gerbers/STL → BOM/assembly in-tree; polish / inquire still open.
 
 This repository is the full educational Gundam mecha study. It preserves the tree from
-[`squirelworks/international-squirrel-machines`](https://github.com/squirelworks/international-squirrel-machines/tree/98f5c515602d6a5f3428cb543b7c2596f46ca887/gundam)
-at source revision [`98f5c515`](https://github.com/squirelworks/international-squirrel-machines/commit/98f5c515602d6a5f3428cb543b7c2596f46ca887)
+[`squirelworks/international-squirrel-machines`](https://github.com/squirelworks/international-squirrel-machines/tree/1e7f6c93bb9fa88a6060b67d5cb8532861da5914/gundam)
+at source revision [`1e7f6c93`](https://github.com/squirelworks/international-squirrel-machines/commit/1e7f6c93bb9fa88a6060b67d5cb8532861da5914)
 (unchanged on current SW `main`). Layout matches other org device repos: `docs/`, `kicad/`,
 `fab/`, `interfaces/`, `shell/`, and `mechanical/` live at the repository root.
 
