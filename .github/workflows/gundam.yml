@@ -3,7 +3,23 @@ name: Gundam
 on:
   push:
     branches: [main]
+    paths:
+      - "fab/**"
+      - "interfaces/**"
+      - "kicad/**"
+      - "mechanical/**"
+      - "shell/**"
+      - ".github/workflows/gundam.yml"
+      - "!**/*.md"
   pull_request:
+    paths:
+      - "fab/**"
+      - "interfaces/**"
+      - "kicad/**"
+      - "mechanical/**"
+      - "shell/**"
+      - ".github/workflows/gundam.yml"
+      - "!**/*.md"
   merge_group:
     types: [checks_requested]
   workflow_dispatch:

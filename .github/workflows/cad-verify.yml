@@ -13,8 +13,18 @@ on:
       - "**/*lib-table"
       - "**/fab/**"
       - ".github/workflows/cad-verify.yml"
+      - "!**/*.md"
   push:
     branches: [main]
+    paths:
+      - "**/*.scad"
+      - "**/*.kicad_pro"
+      - "**/*.kicad_sch"
+      - "**/*.kicad_pcb"
+      - "**/*lib-table"
+      - "**/fab/**"
+      - ".github/workflows/cad-verify.yml"
+      - "!**/*.md"
   workflow_dispatch:
     inputs:
       fail_on_warning:
